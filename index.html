@@ -1,0 +1,1192 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>萌宠叠叠消</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"] { min-height: 2.25rem; }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      :root {
+        color-scheme: light dark;
+        --ink: #43302b;
+        --ink-soft: #7a5f57;
+        --panel: #fffdf8;
+        --panel-line: #f0ddc8;
+        --accent: #ff7a59;
+        --accent-deep: #e85d3d;
+        --green: #3fae6a;
+        --green-deep: #2c8a50;
+        --gold: #f5a623;
+        --danger: #e14b4b;
+        --slot-bg: #f7e8d5;
+        --shadow: 0 10px 24px rgba(120, 72, 40, .16);
+        --page-bg: linear-gradient(180deg, #ffeecf 0%, #ffe3ec 46%, #dcf5e3 100%);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ink: #f6e8dd;
+          --ink-soft: #cdb2a4;
+          --panel: #2e2622;
+          --panel-line: #57453c;
+          --slot-bg: #453630;
+          --shadow: 0 10px 24px rgba(0, 0, 0, .45);
+          --page-bg: linear-gradient(180deg, #2b2118 0%, #33202a 46%, #17352a 100%);
+        }
+      }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+        background: var(--page-bg);
+        color: var(--ink);
+        touch-action: manipulation;
+        overflow-x: hidden;
+      }
+      [hidden] { display: none !important; }
+      .wrap { max-width: 460px; margin: 0 auto; padding: 14px 14px 26px; position: relative; isolation: isolate; }
+      h1, .fun { font-family: "ZCOOL KuaiLe", "PingFang SC", sans-serif; }
+
+      /* ---------- home ---------- */
+      .home-pets { display: flex; justify-content: center; gap: 6px; margin: 10px 0 2px; }
+      .home-pets .mini {
+        width: 52px; height: 52px; border-radius: 14px; background: var(--panel);
+        border: 2px solid var(--panel-line); display: grid; place-items: center;
+        box-shadow: 0 4px 0 rgba(0,0,0,.06);
+        animation: bob 2.6s ease-in-out infinite;
+      }
+      .home-pets .mini svg { width: 42px; height: 42px; }
+      .home-pets .mini:nth-child(2) { animation-delay: .25s; }
+      .home-pets .mini:nth-child(3) { animation-delay: .5s; }
+      .home-pets .mini:nth-child(4) { animation-delay: .75s; }
+      .home-pets .mini:nth-child(5) { animation-delay: 1s; }
+      @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+      .game-title { text-align: center; font-size: 44px; margin: 8px 0 2px; letter-spacing: 2px; color: var(--ink); }
+      .game-title .hl { color: var(--accent-deep); }
+      .tagline { text-align: center; color: var(--ink-soft); margin: 0 0 18px; font-size: 15px; }
+      .btn {
+        appearance: none; border: none; cursor: pointer; font-family: inherit;
+        border-radius: 999px; font-weight: 700; color: var(--ink);
+        background: var(--panel); border: 2px solid var(--panel-line);
+        padding: 10px 18px; font-size: 16px; min-height: 44px;
+        box-shadow: 0 4px 0 rgba(0,0,0,.08);
+        transition: transform .08s ease, box-shadow .08s ease, opacity .15s;
+      }
+      .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.08); }
+      .btn.primary { background: var(--accent); border-color: var(--accent-deep); color: #fff; font-size: 19px; padding: 13px 30px; box-shadow: 0 5px 0 var(--accent-deep); }
+      .btn.primary:active { box-shadow: 0 2px 0 var(--accent-deep); }
+      .btn.green { background: var(--green); border-color: var(--green-deep); color: #fff; box-shadow: 0 5px 0 var(--green-deep); }
+      .btn.green:active { box-shadow: 0 2px 0 var(--green-deep); }
+      .btn:disabled { opacity: .45; cursor: not-allowed; }
+      .btn.small { font-size: 14px; padding: 7px 13px; min-height: 38px; }
+      .home-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 6px 0 20px; }
+      .rules {
+        background: var(--panel); border: 2px solid var(--panel-line); border-radius: 18px;
+        padding: 14px 18px 10px; box-shadow: var(--shadow);
+      }
+      .rules h2 { margin: 0 0 8px; font-size: 19px; }
+      .rules ul { margin: 0; padding-left: 20px; color: var(--ink-soft); line-height: 1.75; font-size: 14.5px; }
+      .rules b { color: var(--ink); }
+
+      /* ---------- game chrome ---------- */
+      .topbar { display: flex; align-items: center; gap: 8px; }
+      .topbar .spacer { flex: 1; }
+      .hud-chip {
+        background: var(--panel); border: 2px solid var(--panel-line); border-radius: 999px;
+        padding: 7px 13px; font-size: 14px; font-weight: 700; white-space: nowrap;
+      }
+      .hud-chip .num { color: var(--accent-deep); font-size: 16px; }
+      .progress { height: 10px; border-radius: 99px; background: var(--slot-bg); margin: 10px 2px 4px; overflow: hidden; border: 1.5px solid var(--panel-line); }
+      .progress > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--accent)); border-radius: 99px; transition: width .35s ease; }
+      .progress-label { font-size: 12.5px; color: var(--ink-soft); text-align: right; margin: 0 2px 6px; }
+
+      /* ---------- board ---------- */
+      .board-frame {
+        background: color-mix(in srgb, var(--panel) 72%, transparent);
+        border: 2px solid var(--panel-line); border-radius: 20px;
+        padding: 8px; box-shadow: var(--shadow);
+      }
+      #board { position: relative; width: 100%; aspect-ratio: 100 / 104; }
+      .card {
+        position: absolute; aspect-ratio: 1 / 1; border-radius: 15%;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        cursor: pointer; user-select: none; -webkit-user-select: none;
+        border: 2px solid var(--c, #ccc); background: var(--bg, #fff);
+        box-shadow: 0 3px 0 var(--c, #ccc), 0 7px 12px rgba(90, 50, 20, .18);
+        transition: filter .18s ease, transform .12s ease;
+        animation: deal .3s ease backwards;
+      }
+      @keyframes deal { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+      .card svg { width: 72%; height: 72%; pointer-events: none; }
+      .card .nm { font-size: 10px; line-height: 1; color: var(--ink-soft); font-weight: 700; margin-top: 1px; pointer-events: none; }
+      .card.covered { filter: brightness(.48) saturate(.55); cursor: default; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+      .card.free:active { transform: scale(.93); }
+      .card.shake { animation: shake .28s ease; }
+      @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+      .card.spin { animation: spin .45s ease; }
+      @keyframes spin { 0% { transform: rotateY(0); } 100% { transform: rotateY(360deg); } }
+      .fly-clone { position: fixed; z-index: 90; pointer-events: none; margin: 0; }
+
+      /* ---------- tray & tools ---------- */
+      .tray-label { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 2px 6px; }
+      .tray-label .t { font-family: "ZCOOL KuaiLe", sans-serif; font-size: 18px; }
+      .tray-label .hint { font-size: 12.5px; color: var(--ink-soft); }
+      #tray {
+        display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+        background: var(--panel); border: 2px solid var(--panel-line); border-radius: 16px;
+        padding: 8px; box-shadow: var(--shadow);
+      }
+      .slot {
+        aspect-ratio: 1 / 1; border-radius: 12px; background: var(--slot-bg);
+        border: 2px dashed color-mix(in srgb, var(--panel-line) 80%, var(--ink-soft));
+        display: grid; place-items: center; overflow: hidden; position: relative;
+      }
+      .slot.filled { border-style: solid; border-color: var(--c); background: var(--bg); animation: pop .22s ease; }
+      .slot.filled svg { width: 82%; height: 82%; }
+      .slot.clearing { animation: clearpop .3s ease forwards; }
+      @keyframes pop { 0% { transform: scale(.5); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+      @keyframes clearpop { 0% { transform: scale(1); opacity: 1; } 55% { transform: scale(1.25) rotate(-4deg); opacity: 1; } 100% { transform: scale(.2); opacity: 0; } }
+      .tools { display: flex; gap: 8px; margin-top: 12px; }
+      .tools .btn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 4px; line-height: 1.25; }
+      .tools .btn .cnt { font-size: 12px; color: var(--ink-soft); font-weight: 600; }
+      .tools .btn.ad .cnt { color: var(--accent-deep); }
+
+      /* ---------- daily & ops (国内运营模式) ---------- */
+      .daily-card {
+        margin-top: 14px; border-radius: 18px; padding: 16px 18px 14px; color: #fff;
+        background: linear-gradient(135deg, #ff7a59, #e85d3d 55%, #c2410c);
+        box-shadow: var(--shadow); position: relative; overflow: hidden;
+      }
+      .daily-card::after { content: "🔥"; position: absolute; right: 10px; top: 6px; font-size: 64px; opacity: .18; }
+      .daily-card .d-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; position: relative; z-index: 1; }
+      .daily-card .d-title { font-family: "ZCOOL KuaiLe", sans-serif; font-size: 22px; letter-spacing: 1px; }
+      .daily-card .d-date { font-size: 12.5px; background: rgba(255,255,255,.22); padding: 4px 10px; border-radius: 99px; font-weight: 700; white-space: nowrap; }
+      .daily-card .d-desc { font-size: 13.5px; line-height: 1.6; opacity: .95; margin: 8px 0 10px; position: relative; z-index: 1; }
+      .daily-stats { display: flex; gap: 8px; position: relative; z-index: 1; margin-bottom: 12px; }
+      .daily-stats .stat { flex: 1; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.25); border-radius: 12px; padding: 8px 6px; text-align: center; }
+      .daily-stats .stat b { display: block; font-size: 19px; line-height: 1.1; }
+      .daily-stats .stat span { font-size: 11.5px; opacity: .9; }
+      .daily-card .btn { position: relative; z-index: 1; width: 100%; background: #fff; color: #c2410c; border-color: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.18); font-size: 17px; }
+      .ops-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px; }
+      .ops-row .btn { padding: 9px 4px; font-size: 14px; display: flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.3; }
+      .ops-row .btn .sub { font-size: 11px; color: var(--ink-soft); font-weight: 600; }
+      .lb-summary { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 12px 0; }
+      .lb-summary .cell { background: var(--panel); border: 2px solid var(--panel-line); border-radius: 14px; padding: 10px 6px; text-align: center; box-shadow: var(--shadow); }
+      .lb-summary .cell b { display: block; font-size: 21px; color: var(--accent-deep); }
+      .lb-summary .cell span { font-size: 12px; color: var(--ink-soft); }
+      .lb-list { background: var(--panel); border: 2px solid var(--panel-line); border-radius: 18px; padding: 6px 16px; box-shadow: var(--shadow); }
+      .lb-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px dashed var(--panel-line); font-size: 14.5px; }
+      .lb-row:last-child { border-bottom: none; }
+      .lb-row .rank { font-weight: 800; color: var(--gold); min-width: 28px; }
+      .lb-row .who { flex: 1; }
+      .lb-row .who small { display: block; color: var(--ink-soft); font-size: 12px; }
+      .lb-row .val { font-weight: 800; text-align: right; }
+      .lb-note { font-size: 13px; color: var(--ink-soft); line-height: 1.7; margin: 12px 2px 0; background: var(--panel); border: 2px dashed var(--panel-line); border-radius: 14px; padding: 12px 14px; }
+      .share-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+      .share-grid .btn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 6px; font-size: 15px; }
+      .share-grid .btn .sub { font-size: 11.5px; color: var(--ink-soft); font-weight: 600; }
+      .beat-banner { background: #fff7e6; border: 2px solid #f5a623; color: #7c4a03; border-radius: 12px; padding: 10px 12px; font-weight: 800; font-size: 15px; margin: 0 0 12px; line-height: 1.5; }
+      @media (prefers-color-scheme: dark) { .beat-banner { background: #3a2c12; color: #ffd88a; } }
+
+      /* ---------- level select ---------- */
+      .home-progress { margin: 0; font-size: 13.5px; color: var(--ink-soft); }
+      .level-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+      .level-card {
+        text-align: left; background: var(--panel); border: 2px solid var(--panel-line);
+        border-radius: 18px; padding: 14px 14px 12px; cursor: pointer; width: 100%;
+        box-shadow: var(--shadow); font-family: inherit; color: var(--ink); min-height: 44px;
+        transition: transform .08s ease;
+      }
+      .level-card:active { transform: scale(.97); }
+      .level-card .no { font-family: "ZCOOL KuaiLe", sans-serif; font-size: 14px; color: var(--accent-deep); letter-spacing: 1px; }
+      .level-card .lname { font-family: "ZCOOL KuaiLe", sans-serif; font-size: 23px; margin: 2px 0 3px; }
+      .level-card .meta { font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
+      .level-card .badge { display: inline-block; margin-top: 9px; font-size: 12.5px; font-weight: 700; padding: 4px 11px; border-radius: 99px; background: var(--slot-bg); color: var(--ink-soft); }
+      .level-card.cleared .badge { background: #d9f2e2; color: var(--green-deep); }
+      .level-card.open .badge { background: #ffe7d1; color: var(--accent-deep); }
+      .level-card.locked { opacity: .55; cursor: not-allowed; filter: grayscale(.45); }
+      .levels-note { color: var(--ink-soft); font-size: 13.5px; line-height: 1.65; margin: 14px 2px 0; }
+
+      /* ---------- overlays ---------- */
+      .overlay {
+        position: fixed; inset: 0; z-index: 100; display: grid; place-items: center;
+        background: rgba(43, 26, 18, .55); backdrop-filter: blur(3px); padding: 18px;
+      }
+      .sheet {
+        background: var(--panel); border-radius: 22px; border: 2px solid var(--panel-line);
+        box-shadow: var(--shadow); max-width: 380px; width: 100%; padding: 24px 22px 20px;
+        text-align: center; animation: sheetin .28s cubic-bezier(.2, 1.4, .4, 1);
+      }
+      @keyframes sheetin { from { transform: scale(.8) translateY(16px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+      .sheet .big-emoji { width: 92px; height: 92px; margin: 0 auto 4px; }
+      .sheet .big-emoji svg { width: 100%; height: 100%; }
+      .sheet h2 { font-family: "ZCOOL KuaiLe", sans-serif; font-size: 30px; margin: 4px 0 6px; }
+      .sheet p { color: var(--ink-soft); margin: 0 0 16px; line-height: 1.6; font-size: 15px; }
+      .sheet .col { display: flex; flex-direction: column; gap: 10px; }
+      .sheet .row { display: flex; gap: 10px; }
+      .sheet .row .btn { flex: 1; }
+
+      /* ---------- simulated ad ---------- */
+      .ad-sheet { padding: 0; overflow: hidden; text-align: left; }
+      .ad-creative {
+        background: linear-gradient(140deg, #ffd66e, #ff9d5c 55%, #ff7a59);
+        padding: 26px 22px 20px; color: #5b2d12; position: relative; overflow: hidden;
+      }
+      .ad-creative .brand { font-family: "ZCOOL KuaiLe", sans-serif; font-size: 15px; background: rgba(255,255,255,.75); display: inline-block; padding: 3px 10px; border-radius: 99px; }
+      .ad-creative h3 { font-family: "ZCOOL KuaiLe", sans-serif; font-size: 30px; margin: 12px 0 4px; color: #7c2d12; }
+      .ad-creative p { color: #7c2d12; margin: 0 0 6px; font-size: 15px; }
+      .ad-creative .price { font-size: 22px; font-weight: 800; color: #b91c1c; }
+      .ad-creative .price s { font-size: 14px; color: #7c2d12; font-weight: 400; }
+      .ad-pet { position: absolute; right: 10px; bottom: 6px; width: 104px; height: 104px; animation: bob 1.6s ease-in-out infinite; }
+      .ad-body { padding: 16px 20px 20px; }
+      .ad-meta { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--ink-soft); margin-bottom: 8px; }
+      .ad-count { font-weight: 800; color: var(--accent-deep); font-size: 15px; }
+      .ad-bar { height: 9px; border-radius: 99px; background: var(--slot-bg); overflow: hidden; margin-bottom: 14px; }
+      .ad-bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--accent)); transition: width .2s linear; }
+      #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 120; overflow: hidden; }
+      .confetti-bit { position: absolute; top: -16px; border-radius: 3px; animation: fall linear forwards; }
+      @keyframes fall { to { transform: translateY(105vh) rotate(560deg); } }
+      @media (prefers-reduced-motion: reduce) {
+        .card, .home-pets .mini, .ad-pet { animation: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <!-- ================= home ================= -->
+      <section id="screen-home">
+        <div class="home-pets" id="home-pets"></div>
+        <h1 class="game-title">萌宠<span class="hl">叠叠消</span></h1>
+        <p class="tagline">点一点亮着的萌宠牌，三只相同就能消除！</p>
+        <div class="home-actions">
+          <button class="btn primary" id="btn-start">开始游戏 · 第1关</button>
+          <button class="btn" id="btn-levels">选择关卡</button>
+          <p class="home-progress" id="home-progress">共 2 关，通关第 1 关解锁第 2 关</p>
+        </div>
+        <!-- 每日挑战：国内运营核心玩法，全网同一天同一局 -->
+        <div class="daily-card">
+          <div class="d-head">
+            <span class="d-title">📅 每日挑战</span>
+            <span class="d-date" id="daily-date">今日</span>
+          </div>
+          <p class="d-desc">全网玩家今天玩的是<b>同一局</b>（按日期生成，过了今晚 24 点就换新局）。第 2 关同款超难配置，能过的人极少——过关就是全国前列！</p>
+          <div class="daily-stats">
+            <div class="stat"><b id="daily-rate">0.09%</b><span>今日通关率*</span></div>
+            <div class="stat"><b id="daily-players">—</b><span>今日已挑战*</span></div>
+            <div class="stat"><b id="daily-my">未挑战</b><span>我的今日成绩</span></div>
+          </div>
+          <button class="btn" id="btn-daily">🔥 挑战今日关卡</button>
+          <p style="font-size:11.5px;opacity:.85;margin:8px 0 0;position:relative;z-index:1;">* 通关率与挑战人数为演示数据，上线后接后端统计替换</p>
+        </div>
+        <div class="ops-row">
+          <button class="btn" id="btn-leaderboard">🏆 排行榜<span class="sub">我的战绩</span></button>
+          <button class="btn" id="btn-share-home">↗ 分享好友<span class="sub">得道具奖励</span></button>
+          <button class="btn" id="btn-lang">🌐 语言<span class="sub" id="lang-label">中文 · EN 预留</span></button>
+        </div>
+        <div class="rules">
+          <h2 class="fun">玩法说明</h2>
+          <ul>
+            <li>点击<b>没有被压住</b>的牌，牌会进入下方收集槽；被压住的牌是暗的，点不动。</li>
+            <li>槽里集齐 <b>3 张相同</b>萌宠牌就会自动消除。</li>
+            <li>收集槽一共 <b>7 格</b>，塞满还没消除就失败啦。</li>
+            <li>一共 <b>2 关</b>：<b>第一关</b>是教学关，24 张牌、轻松热身；<b>第二关</b>有 108 张牌、叠了 5 层、10 种花色，特别难，是真正的挑战。</li>
+            <li>通关第一关<b>解锁第二关</b>，在选关界面能看到每一关的通关状态。</li>
+            <li>失败后可以看一段<b>模拟广告</b>复活（把槽里 3 张牌移回牌堆继续玩）；<b>撤回</b>和<b>洗牌</b>道具各有 1 次免费次数，用完也能看模拟广告领取。</li>
+            <li><b>每日挑战：</b>每天一关、全网同一局，通关率极低；通关后会告诉你击败了全国百分之多少的玩家。</li>
+            <li><b>分享也能救命：</b>失败或通关时把游戏分享给好友/群，可以换 1 次额外复活或道具（网页版为模拟分享）。</li>
+          </ul>
+        </div>
+        <div class="rules" style="margin-top:14px;">
+          <h2 class="fun">怎么在国外上线？</h2>
+          <ul>
+            <li>走 <b>itch.io</b>（国外的游戏发布平台，服务器在国外，国外玩家不用翻墙就能打开），和你之前发布的《平台跳跃》是同一条路。</li>
+            <li><b>第一步：</b>点下方按钮，把这个游戏下载成一个 <b>index.html</b> 文件，再把它压缩成 zip 包。</li>
+            <li><b>第二步：</b>打开 <b>itch.io</b> 登录你的账号，点右上角头像菜单里的 <b>Upload new project</b>（上传新项目）。</li>
+            <li><b>第三步：</b>Kind of project 选 <b>HTML</b>，上传刚才的 zip 包，并勾选 <b>This file will be played in the browser</b>。</li>
+            <li><b>第四步：</b>把页面拉到底，Visibility 选 <b>Public</b>，点 <b>Save &amp; view page</b>，就会得到一个公开链接，发给国外朋友就能直接玩。</li>
+          </ul>
+          <div style="text-align:center; margin:12px 0 6px;">
+            <button class="btn green" id="btn-download">⬇ 下载游戏文件（index.html）</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= game ================= -->
+      <section id="screen-game" hidden>
+        <div class="topbar">
+          <button class="btn small" id="btn-home">← 主页</button>
+          <span class="hud-chip" id="hud-level">第一关</span>
+          <span class="spacer"></span>
+          <span class="hud-chip">剩余 <span class="num" id="hud-left">0</span> 张</span>
+          <button class="btn small" id="btn-sound">声音：开</button>
+        </div>
+        <div class="progress"><div id="progress-fill"></div></div>
+        <p class="progress-label" id="progress-label">已消除 0 / 0 组</p>
+
+        <div class="board-frame"><div id="board"></div></div>
+
+        <div class="tray-label">
+          <span class="t">收集槽</span>
+          <span class="hint">集齐 3 张相同自动消除 · 满 7 格失败</span>
+        </div>
+        <div id="tray"></div>
+
+        <div class="tools">
+          <button class="btn" id="btn-undo">↩ 撤回<span class="cnt" id="undo-cnt">剩余 1 次</span></button>
+          <button class="btn" id="btn-shuffle">🔀 洗牌<span class="cnt" id="shuffle-cnt">剩余 1 次</span></button>
+          <button class="btn" id="btn-restart">↻ 重开本关<span class="cnt">重新发牌</span></button>
+        </div>
+      </section>
+
+      <!-- ================= level select ================= -->
+      <section id="screen-levels" hidden>
+        <div class="topbar">
+          <button class="btn small" id="btn-levels-home">← 主页</button>
+          <span class="hud-chip">选择关卡</span>
+          <span class="spacer"></span>
+          <span class="hud-chip" id="levels-progress">已通关 0 / 2</span>
+        </div>
+        <div class="level-grid" id="level-grid"></div>
+        <p class="levels-note">先过简单的第一关热热身，解锁后挑战第二关：108 张牌、5 层、10 种花色，压得密、特别难。</p>
+      </section>
+
+      <!-- ================= leaderboard (本地战绩) ================= -->
+      <section id="screen-leaderboard" hidden>
+        <div class="topbar">
+          <button class="btn small" id="btn-lb-home">← 主页</button>
+          <span class="hud-chip">🏆 排行榜</span>
+          <span class="spacer"></span>
+          <span class="hud-chip">本地战绩</span>
+        </div>
+        <div class="lb-summary">
+          <div class="cell"><b id="lb-clears">0</b><span>累计通关</span></div>
+          <div class="cell"><b id="lb-best">—</b><span>最快通关</span></div>
+          <div class="cell"><b id="lb-attempts">0</b><span>累计挑战</span></div>
+        </div>
+        <div class="lb-list" id="lb-list"></div>
+        <div class="lb-note">
+          <b>说明：</b>上面是这台设备上你自己的战绩（本局会话内记录）。<br />
+          · <b>全省排名 / 全国排名：</b>需要后端服务器汇总全网成绩后才能算，上线时接后端接口替换。<br />
+          · <b>好友排名：</b>需要微信小游戏开放数据域（wx.getFriendCloudStorage）才能实现。<br />
+          目前<b>没有</b>假装已联网，以上两项留好了接口，等接后端/微信时直接替换。
+        </div>
+        <div style="text-align:center;margin-top:14px;">
+          <button class="btn primary" id="btn-lb-play">去挑战今日关卡</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= win ================= -->
+    <div class="overlay" id="ov-win" hidden>
+      <div class="sheet">
+        <div class="big-emoji" id="win-pet"></div>
+        <h2 id="win-title">过关啦！</h2>
+        <div class="beat-banner" id="win-beat" hidden></div>
+        <p id="win-text"></p>
+        <div class="col">
+          <button class="btn primary" id="btn-next">挑战下一关 →</button>
+          <button class="btn green" id="btn-win-share">↗ 分享战绩 · 领 1 次道具</button>
+          <div class="row">
+            <button class="btn" id="btn-replay">再玩一次</button>
+            <button class="btn" id="btn-win-levels">选择关卡</button>
+          </div>
+          <button class="btn" id="btn-win-home">回主页</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= fail ================= -->
+    <div class="overlay" id="ov-fail" hidden>
+      <div class="sheet">
+        <div class="big-emoji" id="fail-pet"></div>
+        <h2>槽位塞满啦！</h2>
+        <p id="fail-text">7 格都占满了，还没凑齐三张相同的牌。</p>
+        <div class="col">
+          <button class="btn green" id="btn-revive">📺 看模拟广告复活</button>
+          <button class="btn" id="btn-fail-share">↗ 分享给好友 · 免费复活 1 次</button>
+          <div class="row">
+            <button class="btn" id="btn-fail-restart">重开本关</button>
+            <button class="btn" id="btn-fail-home">回主页</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= tool needs ad ================= -->
+    <div class="overlay" id="ov-tool" hidden>
+      <div class="sheet">
+        <h2 id="tool-title">道具用完啦</h2>
+        <p id="tool-text">看一段模拟广告，就能再领 1 次。</p>
+        <div class="col">
+          <button class="btn green" id="btn-tool-ad">📺 看模拟广告领取</button>
+          <button class="btn" id="btn-tool-cancel">算了</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= share (模拟分享) ================= -->
+    <div class="overlay" id="ov-share" hidden>
+      <div class="sheet">
+        <h2>分享给好友</h2>
+        <p id="share-text">分享成功后即可领取奖励。网页版为模拟分享；上微信小游戏后替换为 wx.shareAppMessage 真实分享。</p>
+        <div class="share-grid">
+          <button class="btn share-opt" data-ch="wechat">💬 微信好友<span class="sub">发给好友</span></button>
+          <button class="btn share-opt" data-ch="group">👥 微信群<span class="sub">发到群里</span></button>
+          <button class="btn share-opt" data-ch="moments">🌿 朋友圈<span class="sub">晒战绩</span></button>
+          <button class="btn share-opt" data-ch="copy">🔗 复制链接<span class="sub">粘贴发送</span></button>
+        </div>
+        <p id="share-status" style="min-height:22px;margin:0 0 10px;font-weight:700;color:var(--accent-deep);"></p>
+        <button class="btn" id="btn-share-cancel" style="width:100%;">取消</button>
+      </div>
+    </div>
+
+    <!-- ================= simulated ad ================= -->
+    <div class="overlay" id="ov-ad" hidden>
+      <div class="sheet ad-sheet">
+        <div class="ad-creative">
+          <span class="brand">汪星人优选 · 模拟广告</span>
+          <h3>萌宠鲜肉粮</h3>
+          <p>鸡肉 + 三文鱼双拼，毛孩子抢着吃</p>
+          <p class="price">新客价 ¥9.9 <s>¥39.9</s></p>
+          <div class="ad-pet" id="ad-pet"></div>
+        </div>
+        <div class="ad-body">
+          <div class="ad-meta">
+            <span>模拟广告 · 不会跳转、不会收费</span>
+            <span class="ad-count" id="ad-count">15 秒</span>
+          </div>
+          <div class="ad-bar"><div id="ad-bar-fill"></div></div>
+          <button class="btn primary" id="btn-ad-reward" disabled style="width:100%;">广告播放中…</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="confetti"></div>
+
+    <script>
+      "use strict";
+      /* ================= animal faces (original hand-drawn SVG) ================= */
+      var EYE = "#3a2e2a";
+      var ANIMALS = {
+        cat: { name: "猫咪", c: "#f59e0b", bg: "#fff6e3", svg:
+          '<svg viewBox="0 0 64 64"><path d="M14 27 L11 9 L27 17 Z" fill="#f59e0b"/><path d="M50 27 L53 9 L37 17 Z" fill="#f59e0b"/><path d="M16.5 22.5 L15.3 13.5 L23.5 18 Z" fill="#ffd9a0"/><path d="M47.5 22.5 L48.7 13.5 L40.5 18 Z" fill="#ffd9a0"/><circle cx="32" cy="36" r="20" fill="#fbbf24"/><path d="M24 19 q2.4 4 0 7.5 M32 16.5 q2.4 4 0 7.5 M40 19 q2.4 4 0 7.5" stroke="#d97706" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="24" cy="34" r="2.7" fill="' + EYE + '"/><circle cx="40" cy="34" r="2.7" fill="' + EYE + '"/><path d="M28.8 40.5 h6.4 L32 44 Z" fill="#f472b6"/><path d="M32 44 q0 3.2 -4.2 3.2 M32 44 q0 3.2 4.2 3.2" stroke="' + EYE + '" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="17.5" cy="42" r="3.4" fill="#fda4af" opacity=".75"/><circle cx="46.5" cy="42" r="3.4" fill="#fda4af" opacity=".75"/></svg>' },
+        dog: { name: "小狗", c: "#b07d4f", bg: "#faf1e4", svg:
+          '<svg viewBox="0 0 64 64"><ellipse cx="13" cy="31" rx="7" ry="14.5" fill="#a9743f" transform="rotate(10 13 31)"/><ellipse cx="51" cy="31" rx="7" ry="14.5" fill="#a9743f" transform="rotate(-10 51 31)"/><circle cx="32" cy="34" r="19.5" fill="#f6d9a8"/><ellipse cx="32" cy="42.5" rx="10.5" ry="7.5" fill="#fff7ea"/><circle cx="24.5" cy="31" r="2.7" fill="' + EYE + '"/><circle cx="39.5" cy="31" r="2.7" fill="' + EYE + '"/><ellipse cx="32" cy="39" rx="3.8" ry="2.7" fill="#5b4232"/><path d="M32 41.7 v2.6" stroke="#5b4232" stroke-width="1.8" stroke-linecap="round"/><path d="M28.5 46.5 q3.5 5.5 7 0 q-.8 4.6 -3.5 4.6 q-2.7 0 -3.5 -4.6 Z" fill="#f78fb0"/><circle cx="18" cy="40" r="3.2" fill="#fda4af" opacity=".7"/><circle cx="46" cy="40" r="3.2" fill="#fda4af" opacity=".7"/></svg>' },
+        rabbit: { name: "兔子", c: "#b6a6d8", bg: "#f6f3fc", svg:
+          '<svg viewBox="0 0 64 64"><ellipse cx="21" cy="12.5" rx="5.2" ry="11.5" fill="#dfe6ee"/><ellipse cx="21" cy="13.5" rx="2.6" ry="7.5" fill="#f9a8c9"/><ellipse cx="43" cy="12.5" rx="5.2" ry="11.5" fill="#dfe6ee"/><ellipse cx="43" cy="13.5" rx="2.6" ry="7.5" fill="#f9a8c9"/><circle cx="32" cy="38" r="18.5" fill="#eef2f6"/><circle cx="24.5" cy="36" r="2.6" fill="' + EYE + '"/><circle cx="39.5" cy="36" r="2.6" fill="' + EYE + '"/><path d="M29.6 42 h4.8 L32 45 Z" fill="#f472b6"/><path d="M32 45 v2" stroke="' + EYE + '" stroke-width="1.6" stroke-linecap="round"/><rect x="29.4" y="47" width="5.2" height="4.6" rx="1.2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/><circle cx="18" cy="43" r="3.2" fill="#fda4af" opacity=".8"/><circle cx="46" cy="43" r="3.2" fill="#fda4af" opacity=".8"/></svg>' },
+        panda: { name: "熊猫", c: "#475569", bg: "#f2f5f8", svg:
+          '<svg viewBox="0 0 64 64"><circle cx="14.5" cy="16.5" r="7.5" fill="#374151"/><circle cx="49.5" cy="16.5" r="7.5" fill="#374151"/><circle cx="32" cy="35" r="20" fill="#ffffff"/><ellipse cx="23.8" cy="31.5" rx="5" ry="6.8" fill="#374151" transform="rotate(-16 23.8 31.5)"/><ellipse cx="40.2" cy="31.5" rx="5" ry="6.8" fill="#374151" transform="rotate(16 40.2 31.5)"/><circle cx="24.2" cy="30.5" r="2.1" fill="#ffffff"/><circle cx="39.8" cy="30.5" r="2.1" fill="#ffffff"/><ellipse cx="32" cy="41.5" rx="3.1" ry="2.3" fill="#374151"/><path d="M32 43.8 q0 2.8 -3.6 2.8 M32 43.8 q0 2.8 3.6 2.8" stroke="#374151" stroke-width="1.7" fill="none" stroke-linecap="round"/><circle cx="17.5" cy="42" r="3.2" fill="#fda4af" opacity=".65"/><circle cx="46.5" cy="42" r="3.2" fill="#fda4af" opacity=".65"/></svg>' },
+        fox: { name: "狐狸", c: "#ea580c", bg: "#fff2e8", svg:
+          '<svg viewBox="0 0 64 64"><path d="M13 25 L9.5 7 L28 15 Z" fill="#ea580c"/><path d="M51 25 L54.5 7 L36 15 Z" fill="#ea580c"/><path d="M16 20.5 L14 12 L23.5 16.5 Z" fill="#fed7aa"/><path d="M48 20.5 L50 12 L40.5 16.5 Z" fill="#fed7aa"/><circle cx="32" cy="35" r="19.5" fill="#fb923c"/><path d="M32 54.5 q-12.5 -1.8 -15.5 -12.5 q6.5 3.4 15.5 3.4 q9 0 15.5 -3.4 Q44.5 52.7 32 54.5 Z" fill="#fff7ed"/><circle cx="24" cy="33" r="2.6" fill="' + EYE + '"/><circle cx="40" cy="33" r="2.6" fill="' + EYE + '"/><ellipse cx="32" cy="45.5" rx="3.4" ry="2.5" fill="' + EYE + '"/><circle cx="17.5" cy="40" r="3.2" fill="#fdba74" opacity=".9"/><circle cx="46.5" cy="40" r="3.2" fill="#fdba74" opacity=".9"/></svg>' },
+        frog: { name: "青蛙", c: "#22c55e", bg: "#ecfdf3", svg:
+          '<svg viewBox="0 0 64 64"><ellipse cx="32" cy="38" rx="21" ry="17.5" fill="#4ade80"/><circle cx="19.5" cy="19" r="7.5" fill="#4ade80"/><circle cx="44.5" cy="19" r="7.5" fill="#4ade80"/><circle cx="19.5" cy="19" r="4.4" fill="#ffffff"/><circle cx="44.5" cy="19" r="4.4" fill="#ffffff"/><circle cx="19.5" cy="20" r="2.3" fill="#23402e"/><circle cx="44.5" cy="20" r="2.3" fill="#23402e"/><ellipse cx="32" cy="45" rx="10" ry="6.5" fill="#bbf7d0"/><path d="M24 38 q8 6 16 0" stroke="#23402e" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="16.5" cy="40" r="3.4" fill="#fda4af" opacity=".8"/><circle cx="47.5" cy="40" r="3.4" fill="#fda4af" opacity=".8"/></svg>' },
+        hamster: { name: "仓鼠", c: "#d29a4b", bg: "#fdf6e7", svg:
+          '<svg viewBox="0 0 64 64"><circle cx="15.5" cy="17.5" r="6.8" fill="#e7b06a"/><circle cx="48.5" cy="17.5" r="6.8" fill="#e7b06a"/><circle cx="15.5" cy="17.5" r="3.2" fill="#fbcfe8"/><circle cx="48.5" cy="17.5" r="3.2" fill="#fbcfe8"/><circle cx="32" cy="36" r="19.5" fill="#f7cf8f"/><circle cx="18.5" cy="42.5" r="7" fill="#fbe3bb"/><circle cx="45.5" cy="42.5" r="7" fill="#fbe3bb"/><circle cx="25" cy="33" r="2.6" fill="' + EYE + '"/><circle cx="39" cy="33" r="2.6" fill="' + EYE + '"/><path d="M29.8 39.5 h4.4 L32 42 Z" fill="#f472b6"/><rect x="29.6" y="43.5" width="4.8" height="4.2" rx="1.1" fill="#ffffff" stroke="#e5c896" stroke-width="1"/></svg>' },
+        pig: { name: "小猪", c: "#ec4899", bg: "#fdf2f8", svg:
+          '<svg viewBox="0 0 64 64"><path d="M15 24 L13 11 L27 16 Z" fill="#f472b6"/><path d="M49 24 L51 11 L37 16 Z" fill="#f472b6"/><circle cx="32" cy="35" r="19.5" fill="#f9a8d4"/><circle cx="24" cy="31" r="2.6" fill="' + EYE + '"/><circle cx="40" cy="31" r="2.6" fill="' + EYE + '"/><ellipse cx="32" cy="41.5" rx="7.5" ry="5.6" fill="#f472b6"/><circle cx="29.2" cy="41.5" r="1.7" fill="#be185d"/><circle cx="34.8" cy="41.5" r="1.7" fill="#be185d"/><path d="M28 50 q4 2.6 8 0" stroke="#be185d" stroke-width="1.7" fill="none" stroke-linecap="round"/><circle cx="17.5" cy="39" r="3.2" fill="#f472b6" opacity=".55"/><circle cx="46.5" cy="39" r="3.2" fill="#f472b6" opacity=".55"/></svg>' },
+        chick: { name: "小鸡", c: "#eab308", bg: "#fefce8", svg:
+          '<svg viewBox="0 0 64 64"><path d="M27 15 q-4 -6 -8 -6 M32 14 q0 -7 2 -10 M37 15 q3 -6 7 -6" stroke="#eab308" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="32" cy="36" r="19.5" fill="#fde047"/><circle cx="24.5" cy="33" r="2.6" fill="' + EYE + '"/><circle cx="39.5" cy="33" r="2.6" fill="' + EYE + '"/><path d="M26.8 39.5 h10.4 L32 46 Z" fill="#fb923c"/><circle cx="18" cy="40.5" r="3.4" fill="#fdba74" opacity=".9"/><circle cx="46" cy="40.5" r="3.4" fill="#fdba74" opacity=".9"/></svg>' },
+        koala: { name: "考拉", c: "#7d8ca3", bg: "#f0f4f9", svg:
+          '<svg viewBox="0 0 64 64"><circle cx="12.5" cy="24" r="9.5" fill="#94a3b8"/><circle cx="12.5" cy="24" r="5.2" fill="#e2e8f0"/><circle cx="51.5" cy="24" r="9.5" fill="#94a3b8"/><circle cx="51.5" cy="24" r="5.2" fill="#e2e8f0"/><circle cx="32" cy="36" r="18.5" fill="#cbd5e1"/><circle cx="23.5" cy="32" r="2.4" fill="' + EYE + '"/><circle cx="40.5" cy="32" r="2.4" fill="' + EYE + '"/><ellipse cx="32" cy="39" rx="5.6" ry="7.6" fill="#475569"/><path d="M28.5 49.5 q3.5 2.4 7 0" stroke="#475569" stroke-width="1.7" fill="none" stroke-linecap="round"/><circle cx="19" cy="42" r="3" fill="#fda4af" opacity=".6"/><circle cx="45" cy="42" r="3" fill="#fda4af" opacity=".6"/></svg>' }
+      };
+      ANIMALS.elephant = { name: "大象", c: "#60a5fa", bg: "#eff6ff", svg:
+        '<svg viewBox="0 0 64 64"><circle cx="11.5" cy="30" r="10" fill="#93c5fd"/><circle cx="52.5" cy="30" r="10" fill="#93c5fd"/><circle cx="11.5" cy="30" r="5.4" fill="#dbeafe"/><circle cx="52.5" cy="30" r="5.4" fill="#dbeafe"/><circle cx="32" cy="32" r="19" fill="#bfdbfe"/><circle cx="24" cy="29" r="2.6" fill="' + EYE + '"/><circle cx="40" cy="29" r="2.6" fill="' + EYE + '"/><path d="M32 35 v9 q0 7 -6.5 7" stroke="#93c5fd" stroke-width="6.5" fill="none" stroke-linecap="round"/><circle cx="18.5" cy="38" r="3.2" fill="#fda4af" opacity=".7"/><circle cx="45.5" cy="38" r="3.2" fill="#fda4af" opacity=".7"/></svg>' };
+      ANIMALS.penguin = { name: "企鹅", c: "#0ea5e9", bg: "#f0f9ff", svg:
+        '<svg viewBox="0 0 64 64"><ellipse cx="32" cy="34" rx="20" ry="21" fill="#334155"/><ellipse cx="32" cy="39" rx="13.5" ry="15" fill="#ffffff"/><circle cx="25" cy="29" r="2.6" fill="' + EYE + '"/><circle cx="39" cy="29" r="2.6" fill="' + EYE + '"/><path d="M26.8 35 h10.4 L32 40.8 Z" fill="#fb923c"/><circle cx="19.5" cy="37" r="3" fill="#fda4af" opacity=".75"/><circle cx="44.5" cy="37" r="3" fill="#fda4af" opacity=".75"/><path d="M24 12 q8 -5 16 0" stroke="#fbbf24" stroke-width="3" fill="none" stroke-linecap="round"/></svg>' };
+      ANIMALS.tiger = { name: "老虎", c: "#c2410c", bg: "#fff7ed", svg:
+        '<svg viewBox="0 0 64 64"><circle cx="14" cy="15" r="7" fill="#ea580c"/><circle cx="50" cy="15" r="7" fill="#ea580c"/><circle cx="14" cy="15" r="3.4" fill="#fed7aa"/><circle cx="50" cy="15" r="3.4" fill="#fed7aa"/><circle cx="32" cy="35" r="20" fill="#f59e0b"/><path d="M32 15.5 v6.5 M24.5 17 l1.8 5.5 M39.5 17 l-1.8 5.5 M12.5 33 h6 M13.5 40.5 h5 M51.5 33 h-6 M50.5 40.5 h-5" stroke="#92400e" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="32" cy="43.5" rx="10" ry="7" fill="#fff7ed"/><circle cx="24.5" cy="32" r="2.6" fill="' + EYE + '"/><circle cx="39.5" cy="32" r="2.6" fill="' + EYE + '"/><path d="M28.8 40.5 h6.4 L32 44 Z" fill="#b45309"/><path d="M32 44 q0 3 -4 3 M32 44 q0 3 4 3" stroke="' + EYE + '" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg>' };
+      ANIMALS.monkey = { name: "猴子", c: "#ca8a04", bg: "#fdf8ec", svg:
+        '<svg viewBox="0 0 64 64"><circle cx="11" cy="32" r="6.5" fill="#b07d4f"/><circle cx="53" cy="32" r="6.5" fill="#b07d4f"/><circle cx="11" cy="32" r="3" fill="#f6d9a8"/><circle cx="53" cy="32" r="3" fill="#f6d9a8"/><circle cx="32" cy="33" r="19.5" fill="#b07d4f"/><ellipse cx="32" cy="28.5" rx="13" ry="10.5" fill="#f6d9a8"/><ellipse cx="32" cy="43" rx="10" ry="7" fill="#f6d9a8"/><circle cx="26" cy="27.5" r="2.5" fill="' + EYE + '"/><circle cx="38" cy="27.5" r="2.5" fill="' + EYE + '"/><circle cx="29.5" cy="40" r="1.4" fill="#8a5a33"/><circle cx="34.5" cy="40" r="1.4" fill="#8a5a33"/><path d="M27 46 q5 3.4 10 0" stroke="#8a5a33" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>' };
+      ANIMALS.owl = { name: "猫头鹰", c: "#7c6aae", bg: "#f3f1fa", svg:
+        '<svg viewBox="0 0 64 64"><path d="M14 19 L11.5 8 L24.5 13.5 Z" fill="#7c6aae"/><path d="M50 19 L52.5 8 L39.5 13.5 Z" fill="#7c6aae"/><ellipse cx="32" cy="35" rx="20" ry="20" fill="#9a86c8"/><ellipse cx="32" cy="48" rx="8.5" ry="5.5" fill="#c4b5e0"/><circle cx="24" cy="31" r="7.2" fill="#ffffff"/><circle cx="40" cy="31" r="7.2" fill="#ffffff"/><circle cx="24" cy="31.5" r="3.4" fill="' + EYE + '"/><circle cx="40" cy="31.5" r="3.4" fill="' + EYE + '"/><circle cx="25.3" cy="30" r="1.2" fill="#ffffff"/><circle cx="41.3" cy="30" r="1.2" fill="#ffffff"/><path d="M28.4 39.5 h7.2 L32 44.5 Z" fill="#f5a623"/></svg>' };
+      ANIMALS.bear = { name: "小熊", c: "#8a5a33", bg: "#faf3ea", svg:
+        '<svg viewBox="0 0 64 64"><circle cx="14" cy="15" r="7.5" fill="#a9743f"/><circle cx="50" cy="15" r="7.5" fill="#a9743f"/><circle cx="14" cy="15" r="3.6" fill="#f6d9a8"/><circle cx="50" cy="15" r="3.6" fill="#f6d9a8"/><circle cx="32" cy="35" r="20" fill="#c08b57"/><ellipse cx="32" cy="42.5" rx="10" ry="7.5" fill="#f6d9a8"/><circle cx="24.5" cy="31" r="2.6" fill="' + EYE + '"/><circle cx="39.5" cy="31" r="2.6" fill="' + EYE + '"/><ellipse cx="32" cy="39" rx="3.8" ry="2.7" fill="#5b4232"/><path d="M32 41.7 v2.4 M32 44.1 q0 2.8 -3.4 2.8 M32 44.1 q0 2.8 3.4 2.8" stroke="#5b4232" stroke-width="1.7" fill="none" stroke-linecap="round"/><circle cx="17.5" cy="40" r="3" fill="#fda4af" opacity=".6"/><circle cx="46.5" cy="40" r="3" fill="#fda4af" opacity=".6"/></svg>' };
+      var ALL_TYPES = ["cat", "dog", "rabbit", "panda", "fox", "frog", "hamster", "pig", "chick", "koala", "elephant", "penguin", "tiger", "monkey", "owl", "bear"];
+      /* 2 levels: level 1 is an easy tutorial, level 2 is the very hard one */
+      var LEVELS = [
+        { name: "新手小院", types: 5,  sizes: [15, 9],                    margin: 3.4 },
+        { name: "叠叠高塔", types: 10, sizes: [30, 26, 22, 16, 14],       margin: 3.4 }
+      ];
+      var progress = { cleared: {}, unlocked: 1 };
+      /* ===== 运营数据（本地战绩）：联网排名接口预留 =====
+         LEADERBOARD_API: 上线后把 stats 提交到后端换取省/全国排名；
+         好友排名走微信开放数据域 wx.getFriendCloudStorage，本页不伪造联网数据。 */
+      var stats = { clears: {}, bestMs: {}, attempts: {}, totalClears: 0, totalAttempts: 0, revives: 0, shares: 0, daily: {} };
+      var pendingBonus = { undo: 0, shuffle: 0 }; // 分享奖励：下局开局自动到账
+      /* i18n 预留：界面以中文为主，出海时按 LANG 切换文案表即可 */
+      var LANG = "zh"; // "en" reserved
+      function fmtTime(ms) { if (!ms && ms !== 0) return "—"; var s = Math.round(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+      /* ===== 每日挑战：按日期定种子，全网同一局 ===== */
+      function todayStr() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+      function hashStr(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+      function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+      /* 演示用今日数据：通关率刻意压到 0.1% 量级（第2关模式的核心）；接后端后替换为真实统计 */
+      function dailyInfo() {
+        var ds = todayStr(), h = hashStr("daily-" + ds);
+        var rate = 0.05 + (h % 8) * 0.01; // 0.05% ~ 0.12%
+        var players = 128000 + (h % 90000);
+        return { date: ds, rate: rate, players: players, beat: (100 - rate).toFixed(2) };
+      }
+      function clearedCount() { return Object.keys(progress.cleared).length; }
+      function firstTarget() { for (var i = 1; i <= 2; i++) { if (!progress.cleared[i]) return i; } return 2; }
+
+      /* ================= sound (synthesized) ================= */
+      var AC = null, muted = false;
+      function ac() {
+        if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+        if (AC && AC.state === "suspended") AC.resume();
+        return AC;
+      }
+      function tone(freq, dur, type, vol, delay, slideTo) {
+        if (muted) return;
+        var ctx = ac(); if (!ctx) return;
+        var t = ctx.currentTime + (delay || 0);
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
+        if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol || 0.14, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + dur + 0.05);
+      }
+      function sfx(name) {
+        if (muted) return;
+        if (name === "tap") { tone(660, 0.08, "triangle", 0.16, 0, 940); }
+        else if (name === "blocked") { tone(160, 0.09, "square", 0.06); }
+        else if (name === "match") { tone(523, 0.11, "sine", 0.16); tone(659, 0.11, "sine", 0.16, 0.07); tone(784, 0.16, "sine", 0.18, 0.14); }
+        else if (name === "fail") { tone(392, 0.18, "sawtooth", 0.07); tone(311, 0.18, "sawtooth", 0.07, 0.15); tone(233, 0.3, "sawtooth", 0.08, 0.3); }
+        else if (name === "win") { [523, 659, 784, 1047, 1319].forEach(function (f, i) { tone(f, 0.16, "triangle", 0.16, i * 0.09); }); }
+        else if (name === "undo") { tone(560, 0.12, "triangle", 0.14, 0, 320); }
+        else if (name === "shuffle") { tone(300, 0.22, "sine", 0.12, 0, 980); tone(980, 0.14, "sine", 0.08, 0.16, 500); }
+        else if (name === "reward") { tone(880, 0.12, "sine", 0.16); tone(1175, 0.2, "sine", 0.16, 0.1); }
+        else if (name === "revive") { tone(440, 0.12, "triangle", 0.15); tone(587, 0.12, "triangle", 0.15, 0.09); tone(880, 0.2, "triangle", 0.16, 0.18); }
+      }
+
+      /* ================= helpers ================= */
+      function $(id) { return document.getElementById(id); }
+      function shuffleArr(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+      function cardInner(type) { var a = ANIMALS[type]; return a.svg + '<span class="nm">' + a.name + "</span>"; }
+
+      /* ================= game state ================= */
+      var CARD = 15.5, BOARD_H = 104;
+      var S = null; // state
+      function newState(level, mode) {
+        return {
+          level: level, mode: mode || "normal", cards: [], byId: {}, tray: [], history: [],
+          tools: { undo: 1, shuffle: 1 }, revives: 0, clearedGroups: 0,
+          totalGroups: 0, busy: false, over: false, nextLayer: 0, startedAt: Date.now()
+        };
+      }
+
+      function overlaps(a, b) { return Math.abs(a.x - b.x) < CARD - 0.01 && Math.abs(a.y - b.y) < CARD - 0.01; }
+      /* Visual stacking order — the same order the browser paints cards (layer, then y, then
+         board order, matching the z-index in buildCardEl). A card is blocked by ANY remaining
+         card that paints above it and overlaps it, including a same-layer card lying on top. */
+      function stackKey(layer, y, id) { return layer * 1000000 + Math.round(y) * 1000 + id; }
+      function isFree(card) {
+        var ck = stackKey(card.layer, card.y, card.id);
+        for (var i = 0; i < S.cards.length; i++) {
+          var o = S.cards[i];
+          if (o !== card && !o.gone && stackKey(o.layer, o.y, o.id) > ck && overlaps(o, card)) return false;
+        }
+        return true;
+      }
+      function boardLeft() { return S.cards.filter(function (c) { return !c.gone; }).length; }
+
+      /* ---- level generation: geometry + a guaranteed-solvable type assignment ---- */
+      function genLevel(level) {
+        var geo = [], r, c, i, L;
+        if (level === 1) {
+          for (r = 0; r < 3; r++) for (c = 0; c < 5; c++) geo.push({ x: 6 + c * 17.2, y: 15 + r * 21, layer: 0 });
+          for (r = 0; r < 3; r++) for (c = 0; c < 3; c++) geo.push({ x: 15.5 + c * 17.2, y: 25.5 + r * 21, layer: 1 });
+        } else {
+          var cfg = LEVELS[level - 1];
+          var sizes = cfg.sizes, snap = CARD / 4;
+          for (L = 0; L < sizes.length; L++) {
+            var m = 2 + L * cfg.margin;
+            for (i = 0; i < sizes[L]; i++) {
+              var x = m + Math.random() * (100 - CARD - 2 * m);
+              var y = m + Math.random() * (BOARD_H - CARD - 2 * m);
+              geo.push({ x: Math.round(x / snap) * snap, y: Math.round(y / snap) * snap, layer: L });
+            }
+          }
+        }
+        var n = geo.length;
+        // removal order: random linear extension of the "covered by" relation
+        var removed = new Array(n).fill(false), order = [], guard = 0;
+        while (order.length < n && guard++ < 100000) {
+          var avail = [];
+          for (i = 0; i < n; i++) {
+            if (removed[i]) continue;
+            var ok = true;
+            var ik = stackKey(geo[i].layer, geo[i].y, i);
+            for (var j = 0; j < n; j++) {
+              if (j !== i && !removed[j] && stackKey(geo[j].layer, geo[j].y, j) > ik && overlaps(geo[j], geo[i])) { ok = false; break; }
+            }
+            if (ok) avail.push(i);
+          }
+          var pick = avail[Math.floor(Math.random() * avail.length)];
+          removed[pick] = true; order.push(pick);
+        }
+        // types: chunk the removal order into consecutive triples
+        var types = ALL_TYPES.slice(0, LEVELS[level - 1].types);
+        var chunks = n / 3, base = Math.floor(chunks / types.length), rem = chunks % types.length;
+        var chunkTypes = [];
+        types.forEach(function (t, ti) {
+          var cnt = base + (ti < rem ? 1 : 0);
+          for (i = 0; i < cnt; i++) chunkTypes.push(t);
+        });
+        shuffleArr(chunkTypes);
+        var cards = geo.map(function (g, idx) {
+          return { id: idx, type: null, x: g.x, y: g.y, layer: g.layer, gone: false, el: null };
+        });
+        order.forEach(function (cardIdx, k) { cards[cardIdx].type = chunkTypes[Math.floor(k / 3)]; });
+        return cards;
+      }
+
+      /* ================= rendering ================= */
+      var boardEl, trayEl;
+      function buildCardEl(card, delayMs) {
+        var a = ANIMALS[card.type];
+        var el = document.createElement("div");
+        el.className = "card";
+        el.setAttribute("role", "button");
+        el.setAttribute("aria-label", a.name + "牌");
+        el.dataset.id = card.id;
+        el.style.left = card.x + "%";
+        el.style.top = (card.y / BOARD_H * 100) + "%";
+        el.style.width = CARD + "%";
+        el.style.zIndex = card.layer * 100 + Math.round(card.y) + 1;
+        el.style.setProperty("--c", a.c);
+        el.style.setProperty("--bg", a.bg);
+        if (delayMs != null) el.style.animationDelay = delayMs + "ms";
+        else el.style.animation = "none";
+        el.innerHTML = cardInner(card.type);
+        return el;
+      }
+      function renderBoard() {
+        boardEl.innerHTML = "";
+        S.cards.forEach(function (card, i) {
+          card.el = buildCardEl(card, Math.min(i * 18, 600));
+          boardEl.appendChild(card.el);
+        });
+        refreshCovered();
+      }
+      function refreshCovered() {
+        S.cards.forEach(function (card) {
+          if (card.gone || !card.el) return;
+          var free = isFree(card);
+          card.el.classList.toggle("covered", !free);
+          card.el.classList.toggle("free", free);
+        });
+      }
+      function renderTray(clearingType) {
+        trayEl.innerHTML = "";
+        for (var i = 0; i < 7; i++) {
+          var slot = document.createElement("div");
+          var card = S.tray[i];
+          if (card) {
+            var a = ANIMALS[card.type];
+            slot.className = "slot filled" + (clearingType === card.type ? " clearing" : "");
+            slot.style.setProperty("--c", a.c);
+            slot.style.setProperty("--bg", a.bg);
+            slot.innerHTML = a.svg;
+          } else {
+            slot.className = "slot";
+          }
+          trayEl.appendChild(slot);
+        }
+      }
+      function updateHud() {
+        $("hud-level").textContent = S.mode === "daily" ? "每日挑战 · " + todayStr().slice(5) : "第" + S.level + "关 · " + LEVELS[S.level - 1].name;
+        $("hud-left").textContent = boardLeft() + S.tray.length;
+        $("progress-fill").style.width = (S.totalGroups ? (S.clearedGroups / S.totalGroups * 100) : 0) + "%";
+        $("progress-label").textContent = "已消除 " + S.clearedGroups + " / " + S.totalGroups + " 组";
+        $("undo-cnt").textContent = S.tools.undo > 0 ? "剩余 " + S.tools.undo + " 次" : "看广告领取";
+        $("shuffle-cnt").textContent = S.tools.shuffle > 0 ? "剩余 " + S.tools.shuffle + " 次" : "看广告领取";
+        $("btn-undo").classList.toggle("ad", S.tools.undo <= 0);
+        $("btn-shuffle").classList.toggle("ad", S.tools.shuffle <= 0);
+      }
+
+      /* ================= game flow ================= */
+      function startLevel(level, mode) {
+        S = newState(level, mode);
+        stats.totalAttempts++; var akey = S.mode === "daily" ? "daily" : String(level);
+        stats.attempts[akey] = (stats.attempts[akey] || 0) + 1;
+        if (S.mode === "daily") {
+          /* 每日局：临时换成日期种子随机源生成，保证同一天所有人同一局；生成完恢复 */
+          var origRandom = Math.random;
+          Math.random = mulberry32(hashStr("board-" + todayStr()));
+          try { S.cards = genLevel(2); } finally { Math.random = origRandom; }
+          S.level = 2;
+        } else {
+          S.cards = genLevel(level);
+        }
+        if (pendingBonus.undo || pendingBonus.shuffle) { S.tools.undo += pendingBonus.undo; S.tools.shuffle += pendingBonus.shuffle; pendingBonus = { undo: 0, shuffle: 0 }; }
+        S.cards.forEach(function (c) { S.byId[c.id] = c; });
+        S.totalGroups = S.cards.length / 3;
+        S.nextLayer = Math.max.apply(null, S.cards.map(function (c) { return c.layer; })) + 1;
+        $("screen-home").hidden = true;
+        $("screen-levels").hidden = true;
+        var lb0 = $("screen-leaderboard"); if (lb0) lb0.hidden = true;
+        $("screen-game").hidden = false;
+        $("ov-win").hidden = true; $("ov-fail").hidden = true; $("ov-tool").hidden = true; $("ov-share").hidden = true;
+        renderBoard(); renderTray(); updateHud();
+        window.scrollTo(0, 0);
+      }
+      function goHome() {
+        $("screen-game").hidden = true;
+        $("screen-levels").hidden = true;
+        var lb1 = $("screen-leaderboard"); if (lb1) lb1.hidden = true;
+        $("screen-home").hidden = false;
+        $("ov-win").hidden = true; $("ov-fail").hidden = true; $("ov-tool").hidden = true; $("ov-share").hidden = true;
+        updateHomeProgress(); updateDailyCard();
+        window.scrollTo(0, 0);
+      }
+      function updateDailyCard() {
+        var info = dailyInfo();
+        $("daily-date").textContent = info.date;
+        $("daily-rate").textContent = info.rate.toFixed(2) + "%";
+        $("daily-players").textContent = info.players.toLocaleString("zh-CN");
+        var rec = stats.daily[info.date];
+        $("daily-my").textContent = rec ? (rec.cleared ? "已通关 " + fmtTime(rec.ms) : "挑战 " + rec.attempts + " 次") : "未挑战";
+        var btn = $("btn-daily");
+        if (btn) btn.textContent = rec && rec.cleared ? "✓ 今日已通关 · 再玩一次" : "🔥 挑战今日关卡";
+      }
+      function goLeaderboard() {
+        $("screen-home").hidden = true; $("screen-game").hidden = true; $("screen-levels").hidden = true;
+        $("screen-leaderboard").hidden = false;
+        $("ov-win").hidden = true; $("ov-fail").hidden = true; $("ov-tool").hidden = true;
+        renderLeaderboard();
+        window.scrollTo(0, 0);
+      }
+      function renderLeaderboard() {
+        $("lb-clears").textContent = stats.totalClears;
+        var bests = Object.keys(stats.bestMs).map(function (k) { return stats.bestMs[k]; });
+        $("lb-best").textContent = bests.length ? fmtTime(Math.min.apply(null, bests)) : "—";
+        $("lb-attempts").textContent = stats.totalAttempts;
+        var rows = [
+          { name: "第 1 关 · 新手小院", sub: "挑战 " + (stats.attempts["1"] || 0) + " 次", val: stats.bestMs["1"] ? fmtTime(stats.bestMs["1"]) : "未通关" },
+          { name: "第 2 关 · 叠叠高塔（超难）", sub: "挑战 " + (stats.attempts["2"] || 0) + " 次", val: stats.bestMs["2"] ? fmtTime(stats.bestMs["2"]) : "未通关" },
+          { name: "每日挑战 · " + todayStr(), sub: "挑战 " + (stats.attempts["daily"] || 0) + " 次", val: stats.bestMs["daily"] ? fmtTime(stats.bestMs["daily"]) : "未通关" },
+          { name: "看广告复活", sub: "道具/复活都可看广告获得", val: stats.revives + " 次" },
+          { name: "分享次数", sub: "分享可换复活或道具", val: stats.shares + " 次" }
+        ];
+        $("lb-list").innerHTML = rows.map(function (r, i) {
+          return '<div class="lb-row"><span class="rank">' + (i + 1) + '</span><span class="who">' + r.name + "<small>" + r.sub + '</small></span><span class="val">' + r.val + "</span></div>";
+        }).join("");
+      }
+      function updateHomeProgress() {
+        var el = $("home-progress");
+        if (!el) return;
+        el.textContent = clearedCount()
+          ? "已通关 " + clearedCount() + " / 2 关 · 已解锁到第 " + progress.unlocked + " 关"
+          : "共 2 关，通关第 1 关解锁第 2 关";
+        $("btn-start").textContent = "开始游戏 · 第" + firstTarget() + "关";
+      }
+      function goLevels() {
+        $("screen-home").hidden = true;
+        $("screen-game").hidden = true;
+        var lb2 = $("screen-leaderboard"); if (lb2) lb2.hidden = true;
+        $("screen-levels").hidden = false;
+        $("ov-win").hidden = true; $("ov-fail").hidden = true; $("ov-tool").hidden = true;
+        renderLevels();
+        window.scrollTo(0, 0);
+      }
+      function renderLevels() {
+        $("levels-progress").textContent = "已通关 " + clearedCount() + " / 2";
+        var grid = $("level-grid");
+        grid.innerHTML = "";
+        LEVELS.forEach(function (cfg, i) {
+          var lv = i + 1;
+          var cleared = !!progress.cleared[lv];
+          var locked = lv > progress.unlocked;
+          var total = cfg.sizes.reduce(function (a, b) { return a + b; }, 0);
+          var btn = document.createElement("button");
+          btn.className = "level-card" + (cleared ? " cleared" : locked ? " locked" : " open");
+          btn.dataset.level = lv;
+          btn.disabled = locked;
+          btn.innerHTML =
+            '<div class="no">第 ' + lv + " 关</div>" +
+            '<div class="lname">' + cfg.name + "</div>" +
+            '<div class="meta">' + total + " 张牌 · " + cfg.sizes.length + " 层 · " + cfg.types + " 种萌宠</div>" +
+            '<span class="badge">' + (cleared ? "✓ 已通关" : locked ? "🔒 未解锁" : "▶ 开始挑战") + "</span>";
+          grid.appendChild(btn);
+        });
+      }
+
+      function trayInsertIndex(type) {
+        var idx = -1;
+        S.tray.forEach(function (c, i) { if (c.type === type) idx = i; });
+        return idx === -1 ? S.tray.length : idx + 1;
+      }
+
+      function onCardTap(card) {
+        if (!S || S.busy || S.over || card.gone) return;
+        if (!isFree(card)) {
+          sfx("blocked");
+          card.el.classList.remove("shake"); void card.el.offsetWidth; card.el.classList.add("shake");
+          return;
+        }
+        S.busy = true;
+        var insertAt = trayInsertIndex(card.type);
+        flyToTray(card, insertAt, function () {
+          card.gone = true;
+          if (card.el) { card.el.remove(); card.el = null; }
+          S.tray.splice(insertAt, 0, card);
+          refreshCovered();
+          var same = S.tray.filter(function (c) { return c.type === card.type; });
+          if (same.length === 3) {
+            sfx("match");
+            S.history.push({ card: card, cleared: true });
+            renderTray(card.type);
+            setTimeout(function () {
+              S.tray = S.tray.filter(function (c) { return c.type !== card.type; });
+              S.clearedGroups++;
+              renderTray(); updateHud();
+              S.busy = false;
+              checkEnd();
+            }, 300);
+          } else {
+            sfx("tap");
+            S.history.push({ card: card, cleared: false });
+            renderTray(); updateHud();
+            S.busy = false;
+            checkEnd();
+          }
+        });
+      }
+
+      function flyToTray(card, slotIndex, done) {
+        var el = card.el;
+        var r = el.getBoundingClientRect();
+        var slot = trayEl.children[Math.min(slotIndex, 6)];
+        var tr = slot.getBoundingClientRect();
+        var clone = el.cloneNode(true);
+        clone.classList.add("fly-clone");
+        clone.classList.remove("covered");
+        clone.style.left = r.left + "px"; clone.style.top = r.top + "px";
+        clone.style.width = r.width + "px"; clone.style.height = r.height + "px";
+        clone.style.animation = "none";
+        document.body.appendChild(clone);
+        el.style.visibility = "hidden";
+        var dx = tr.left + tr.width / 2 - (r.left + r.width / 2);
+        var dy = tr.top + tr.height / 2 - (r.top + r.height / 2);
+        var scale = tr.width / r.width;
+        requestAnimationFrame(function () {
+          clone.style.transition = "transform .26s cubic-bezier(.3,.7,.4,1)";
+          clone.style.transform = "translate(" + dx + "px," + dy + "px) scale(" + scale + ")";
+        });
+        setTimeout(function () { clone.remove(); done(); }, 285);
+      }
+
+      function checkEnd() {
+        if (S.over) return;
+        if (boardLeft() === 0 && S.tray.length === 0) {
+          S.over = true;
+          sfx("win");
+          confetti();
+          var elapsed = Date.now() - S.startedAt;
+          var skey = S.mode === "daily" ? "daily" : String(S.level);
+          stats.totalClears++; stats.clears[skey] = (stats.clears[skey] || 0) + 1;
+          if (!stats.bestMs[skey] || elapsed < stats.bestMs[skey]) stats.bestMs[skey] = elapsed;
+          if (S.mode === "daily") {
+            var prev = stats.daily[todayStr()] || { attempts: 0, cleared: false, ms: 0 };
+            stats.daily[todayStr()] = { attempts: Math.max(prev.attempts, stats.attempts["daily"] || 1), cleared: true, ms: elapsed };
+          } else {
+            progress.cleared[S.level] = true;
+            if (S.level < 2) progress.unlocked = Math.max(progress.unlocked, S.level + 1);
+          }
+          updateHomeProgress(); updateDailyCard();
+          var info = dailyInfo();
+          var isDaily = S.mode === "daily";
+          var isLast = !isDaily && S.level === 2;
+          var pets = ["cat", "panda", "fox", "frog", "koala", "tiger"];
+          $("win-pet").innerHTML = ANIMALS[pets[Math.min(S.level, 2) - 1]].svg;
+          $("win-title").textContent = isDaily ? "每日挑战通关！全国前列！" : isLast ? "全部通关！太厉害了！" : "第" + S.level + "关过关！";
+          var beatEl = $("win-beat");
+          if (isDaily || S.level === 2) {
+            beatEl.hidden = false;
+            beatEl.textContent = "🏆 你击败了全国 " + info.beat + "% 的玩家！今日通关率仅 " + info.rate.toFixed(2) + "% · 用时 " + fmtTime(elapsed);
+          } else { beatEl.hidden = true; }
+          if (isDaily) {
+            $("win-text").textContent = "今天全网同一局，你过了！本局复活 " + S.revives + " 次，用时 " + fmtTime(elapsed) + "。明天 0 点换新局，记得回来挑战。";
+          } else if (isLast) {
+            $("win-text").textContent = "2 关全部清空，你就是萌宠消除大师！本局复活 " + S.revives + " 次，用时 " + fmtTime(elapsed) + "。可以去挑战每日关卡，或去选关界面重温。";
+          } else {
+            var nx = LEVELS[S.level];
+            var nTotal = nx.sizes.reduce(function (a, b) { return a + b; }, 0);
+            $("win-text").textContent = "下一关「" + nx.name + "」已解锁：" + nTotal + " 张牌、" + nx.sizes.length + " 层、" + nx.types + " 种萌宠，难度继续上升！用时 " + fmtTime(elapsed) + "。";
+          }
+          $("btn-next").hidden = isDaily || isLast;
+          $("btn-next").textContent = isDaily ? "挑战下一关 →" : "挑战下一关 →";
+          setTimeout(function () { $("ov-win").hidden = false; }, 350);
+        } else if (S.tray.length >= 7) {
+          S.over = true;
+          sfx("fail");
+          $("fail-pet").innerHTML = ANIMALS.dog.svg;
+          $("fail-text").textContent = "7 格都占满了，还没凑齐三张相同的牌。看模拟广告复活，或分享给好友免费复活 1 次：把槽里 3 张牌移回牌堆继续挑战！（已复活 " + S.revives + " 次）今日通关率仅 " + dailyInfo().rate.toFixed(2) + "%，卡住很正常。";
+          setTimeout(function () { $("ov-fail").hidden = false; }, 350);
+        }
+      }
+
+      /* ================= tools ================= */
+      function doUndo() {
+        var top = S.history[S.history.length - 1];
+        if (!top || top.cleared || S.tray.indexOf(top.card) === -1) {
+          flashHint("现在没有可以撤回的牌");
+          return;
+        }
+        S.tools.undo--;
+        S.history.pop();
+        var card = top.card;
+        S.tray.splice(S.tray.indexOf(card), 1);
+        card.gone = false;
+        card.el = buildCardEl(card, null);
+        boardEl.appendChild(card.el);
+        sfx("undo");
+        refreshCovered(); renderTray(); updateHud();
+      }
+      function doShuffle() {
+        var rest = S.cards.filter(function (c) { return !c.gone; });
+        if (rest.length < 2) { flashHint("没剩几张牌啦，不用洗牌"); return; }
+        S.tools.shuffle--;
+        var types = shuffleArr(rest.map(function (c) { return c.type; }));
+        rest.forEach(function (c, i) {
+          c.type = types[i];
+          var a = ANIMALS[c.type];
+          c.el.style.setProperty("--c", a.c);
+          c.el.style.setProperty("--bg", a.bg);
+          c.el.setAttribute("aria-label", a.name + "牌");
+          c.el.innerHTML = cardInner(c.type);
+          c.el.classList.remove("spin"); void c.el.offsetWidth; c.el.classList.add("spin");
+        });
+        sfx("shuffle");
+        updateHud();
+      }
+      var pendingTool = null;
+      function toolClick(kind) {
+        if (!S || S.busy || S.over) return;
+        if (S.tools[kind] > 0) {
+          if (kind === "undo") doUndo(); else doShuffle();
+        } else {
+          pendingTool = kind;
+          $("tool-title").textContent = (kind === "undo" ? "撤回" : "洗牌") + "次数用完啦";
+          $("tool-text").textContent = "看一段 15 秒模拟广告，就能再领 1 次" + (kind === "undo" ? "撤回" : "洗牌") + "。";
+          $("ov-tool").hidden = false;
+        }
+      }
+      var hintTimer = null;
+      function flashHint(msg) {
+        var label = document.querySelector(".tray-label .hint");
+        var old = label.textContent;
+        label.textContent = msg;
+        label.style.color = "var(--accent-deep)";
+        label.style.fontWeight = "700";
+        clearTimeout(hintTimer);
+        hintTimer = setTimeout(function () {
+          label.textContent = old; label.style.color = ""; label.style.fontWeight = "";
+        }, 1800);
+      }
+
+      /* ================= share (模拟分享) =================
+         SHARE_API: 上微信小游戏后把 showShare 替换为 wx.shareAppMessage({title, imageUrl, query})，
+         并在 onShareAppMessage / 分享成功回调里执行 rewardCb；网页版这里用弹窗模拟。 */
+      var shareCallback = null;
+      function showShare(cb, text) {
+        shareCallback = cb;
+        if (text) $("share-text").textContent = text;
+        $("share-status").textContent = "";
+        $("ov-share").hidden = false;
+      }
+      function completeShare(channel) {
+        $("share-status").textContent = "正在分享到" + channel + "…";
+        setTimeout(function () {
+          $("share-status").textContent = "✓ 分享成功！奖励已发放";
+          stats.shares++; sfx("reward");
+          setTimeout(function () {
+            $("ov-share").hidden = true;
+            if (shareCallback) { var cb = shareCallback; shareCallback = null; cb(); }
+          }, 650);
+        }, 700);
+      }
+
+      /* ================= simulated ad =================
+         AD_API (激励视频广告位接口): 上微信小游戏时把 showAd 替换为
+         var ad = wx.createRewardedVideoAd({ adUnitId: 'xxxx' });
+         ad.onClose(res => { if (res.isEnded) cb(); }); ad.show();
+         网页版保留下方 15 秒模拟广告，回调签名保持 cb() 不变即可无缝替换。 */
+      var adTimer = null, adCallback = null;
+      function showAd(cb) {
+        adCallback = cb;
+        $("ov-ad").hidden = false;
+        $("ad-pet").innerHTML = ANIMALS.fox.svg;
+        var remain = 15, total = 15;
+        var countEl = $("ad-count"), fill = $("ad-bar-fill"), btn = $("btn-ad-reward");
+        btn.disabled = true; btn.textContent = "广告播放中…";
+        countEl.textContent = remain + " 秒"; fill.style.width = "0%";
+        clearInterval(adTimer);
+        var started = Date.now();
+        adTimer = setInterval(function () {
+          var elapsed = (Date.now() - started) / 1000;
+          var left = Math.max(0, Math.ceil(total - elapsed));
+          countEl.textContent = left + " 秒";
+          fill.style.width = Math.min(100, elapsed / total * 100) + "%";
+          if (elapsed >= total) {
+            clearInterval(adTimer);
+            countEl.textContent = "播放完成";
+            btn.disabled = false;
+            btn.textContent = "🎁 领取奖励";
+          }
+        }, 150);
+      }
+      $("btn-ad-reward").addEventListener("click", function () {
+        $("ov-ad").hidden = true;
+        sfx("reward");
+        if (adCallback) { var cb = adCallback; adCallback = null; cb(); }
+      });
+
+      function doRevive() {
+        var moved = S.tray.splice(Math.max(0, S.tray.length - 3), 3);
+        var spots = [{ x: 8, y: 6 }, { x: 42, y: 3 }, { x: 76, y: 6 }];
+        moved.forEach(function (card, i) {
+          card.gone = false;
+          card.layer = S.nextLayer;
+          card.x = spots[i % spots.length].x;
+          card.y = spots[i % spots.length].y;
+          card.el = buildCardEl(card, null);
+          boardEl.appendChild(card.el);
+        });
+        S.nextLayer++;
+        S.revives++; stats.revives++;
+        S.over = false;
+        $("ov-fail").hidden = true;
+        sfx("revive");
+        refreshCovered(); renderTray(); updateHud();
+      }
+
+      /* ================= confetti ================= */
+      function confetti() {
+        var box = $("confetti");
+        var colors = ["#ff7a59", "#f5a623", "#3fae6a", "#f472b6", "#60a5fa", "#fde047"];
+        for (var i = 0; i < 60; i++) {
+          var bit = document.createElement("div");
+          bit.className = "confetti-bit";
+          var s = 6 + Math.random() * 7;
+          bit.style.left = Math.random() * 100 + "vw";
+          bit.style.width = s + "px"; bit.style.height = s * (0.5 + Math.random()) + "px";
+          bit.style.background = colors[i % colors.length];
+          bit.style.animationDuration = 1.6 + Math.random() * 1.6 + "s";
+          bit.style.animationDelay = Math.random() * 0.5 + "s";
+          box.appendChild(bit);
+          (function (b) { setTimeout(function () { b.remove(); }, 4200); })(bit);
+        }
+      }
+
+      /* ================= wiring ================= */
+      document.addEventListener("DOMContentLoaded", function () {
+        boardEl = $("board"); trayEl = $("tray");
+        $("home-pets").innerHTML = ["cat", "panda", "dog", "rabbit", "fox"].map(function (t) {
+          return '<div class="mini">' + ANIMALS[t].svg + "</div>";
+        }).join("");
+        boardEl.addEventListener("click", function (e) {
+          var el = e.target.closest(".card");
+          if (!el || !S) return;
+          var card = S.byId[el.dataset.id];
+          if (card) onCardTap(card);
+        });
+        $("btn-start").addEventListener("click", function () { ac(); startLevel(firstTarget()); });
+        $("btn-levels").addEventListener("click", goLevels);
+        $("btn-download").addEventListener("click", function () {
+          var html = "<!doctype html>\n" + document.documentElement.outerHTML;
+          var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url; a.download = "index.html";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+        });
+        $("btn-levels-home").addEventListener("click", goHome);
+        $("level-grid").addEventListener("click", function (e) {
+          var b = e.target.closest(".level-card");
+          if (!b || b.disabled) return;
+          ac(); startLevel(parseInt(b.dataset.level, 10));
+        });
+        updateHomeProgress(); updateDailyCard();
+        $("btn-daily").addEventListener("click", function () { ac(); startLevel(2, "daily"); });
+        $("btn-leaderboard").addEventListener("click", goLeaderboard);
+        $("btn-lb-home").addEventListener("click", goHome);
+        $("btn-lb-play").addEventListener("click", function () { ac(); startLevel(2, "daily"); });
+        $("btn-lang").addEventListener("click", function () {
+          // i18n 预留口子：LANG 切换逻辑以后在这里接英文文案表
+          $("lang-label").textContent = LANG === "zh" ? "EN 版即将上线" : "中文";
+          alertLang();
+        });
+        function alertLang() {
+          var old = $("lang-label").textContent;
+          setTimeout(function () { $("lang-label").textContent = "中文 · EN 预留"; }, 2200);
+          // 轻提示复用首页副标题区域闪烁
+          var t = document.querySelector(".tagline"); if (t) { var o = t.textContent; t.textContent = "🌐 英文版已预留切换接口，上线出海时一键切换（当前以中文运营为主）"; setTimeout(function () { t.textContent = o; }, 2200); }
+        }
+        $("btn-share-home").addEventListener("click", function () {
+          showShare(function () {
+            pendingBonus.shuffle++;
+            var t = document.querySelector(".tagline"); if (t) { var o = t.textContent; t.textContent = "🎁 分享成功！下次进局洗牌 +1 已存好，去挑战每日关卡吧"; setTimeout(function () { t.textContent = o; }, 2600); }
+          }, "把《萌宠叠叠消》分享给好友，一起挑战今日超难关卡！分享成功领洗牌 +1（下局自动到账）。");
+        });
+        document.querySelectorAll(".share-opt").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var names = { wechat: "微信好友", group: "微信群", moments: "朋友圈", copy: "链接" };
+            completeShare(names[b.dataset.ch] || "好友");
+          });
+        });
+        $("btn-share-cancel").addEventListener("click", function () { $("ov-share").hidden = true; shareCallback = null; });
+        $("btn-home").addEventListener("click", goHome);
+        $("btn-restart").addEventListener("click", function () { if (S) startLevel(S.level, S.mode); });
+        $("btn-sound").addEventListener("click", function () {
+          muted = !muted;
+          this.textContent = muted ? "声音：关" : "声音：开";
+          if (!muted) sfx("tap");
+        });
+        $("btn-undo").addEventListener("click", function () { toolClick("undo"); });
+        $("btn-shuffle").addEventListener("click", function () { toolClick("shuffle"); });
+        $("btn-next").addEventListener("click", function () { startLevel(Math.min(2, S.level + 1)); });
+        $("btn-replay").addEventListener("click", function () { startLevel(S.level, S.mode); });
+        $("btn-win-levels").addEventListener("click", goLevels);
+        $("btn-win-home").addEventListener("click", goHome);
+        $("btn-win-share").addEventListener("click", function () {
+          $("ov-win").hidden = true;
+          showShare(function () {
+            pendingBonus.shuffle++; pendingBonus.undo++;
+            goHome();
+            var t = document.querySelector(".tagline"); if (t) { var o = t.textContent; t.textContent = "🎁 分享成功！奖励已存好：下次进局撤回 +1、洗牌 +1 自动到账"; setTimeout(function () { t.textContent = o; }, 2800); }
+          }, "晒出你的战绩！分享成功领奖励：下次进局撤回 +1、洗牌 +1，自动到账。");
+        });
+        $("btn-fail-restart").addEventListener("click", function () { startLevel(S.level, S.mode); });
+        $("btn-fail-home").addEventListener("click", goHome);
+        $("btn-revive").addEventListener("click", function () {
+          $("ov-fail").hidden = true;
+          showAd(doRevive);
+        });
+        $("btn-fail-share").addEventListener("click", function () {
+          $("ov-fail").hidden = true;
+          showShare(function () { doRevive(); }, "分享给好友或群，就能免费复活 1 次（不用看广告）：把槽里 3 张牌移回牌堆继续挑战！");
+        });
+        $("btn-tool-cancel").addEventListener("click", function () { $("ov-tool").hidden = true; pendingTool = null; });
+        $("btn-tool-ad").addEventListener("click", function () {
+          $("ov-tool").hidden = true;
+          var kind = pendingTool; pendingTool = null;
+          showAd(function () {
+            if (kind) { S.tools[kind]++; updateHud(); flashHint("已领取 1 次" + (kind === "undo" ? "撤回" : "洗牌") + "，点下方按钮使用"); }
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
